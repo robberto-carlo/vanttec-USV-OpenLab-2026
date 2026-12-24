@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Device-Raspberry%20Pi-red?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Language-C%2B%2B%2017-blue?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Language-C%2B%2B-blue?style=for-the-badge">
   <img src="https://img.shields.io/badge/Vision%20System-OpenCV-green?style=for-the-badge">
   <img src="https://img.shields.io/badge/Build-CMake-orange?style=for-the-badge">
   <img src="https://img.shields.io/badge/Container-Docker-blue?style=for-the-badge">

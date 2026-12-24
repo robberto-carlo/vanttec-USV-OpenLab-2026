@@ -1,66 +1,35 @@
 # VantTEC USV - OpenLab 2026
 
 <p align="center">
-
   <img src="https://img.shields.io/badge/Device-Raspberry%20Pi-red?style=for-the-badge">
-
-  <img src="https://img.shields.io/badge/Language-C%2B%2B-blue?style=for-the-badge">
-
+  <img src="https://img.shields.io/badge/Language-C%2B%2B%2017-blue?style=for-the-badge">
   <img src="https://img.shields.io/badge/Vision%20System-OpenCV-green?style=for-the-badge">
-
   <img src="https://img.shields.io/badge/Build-CMake-orange?style=for-the-badge">
-
   <img src="https://img.shields.io/badge/Container-Docker-blue?style=for-the-badge">
-
 </p>
 
 ---
 
 ## Overview
 
-Este repositorio contiene el desarrollo del sistema de visión para el **OpenLab de USV de VantTEC**, desarrollado en **C++ y OpenCV** para ejecutarse en una **Raspberry Pi**.
+This repository contains the computer vision system developed for **VantTEC's USV (Unmanned Surface Vehicle) OpenLab 2026**. It uses **C++ and OpenCV** on a Raspberry Pi to detect objects in real-time camera frames, determine their position, and estimate distance.
 
-El sistema utiliza una cámara para capturar imágenes en tiempo real y aplicar técnicas de **visión por computadora** para detectar objetos de interés, determinar su posición y estimar su profundidad o distancia.
+The system runs inside a Docker container to keep the build and runtime dependencies consistent on the Raspberry Pi.
 
-El proyecto se ejecuta mediante **Docker**, permitiendo mantener las dependencias necesarias dentro del contenedor y facilitando su ejecución en la Raspberry Pi.
-
-<p align="center"> <img src="assets/object_detection.gif" alt="Raspberry Pi Camera Object Detection"> </p>
-
----
-
-## System
-
-El sistema está diseñado para:
-
-* Obtener imágenes en tiempo real desde una cámara.
-* Procesar las imágenes utilizando OpenCV.
-* Analizar información de color y características de la imagen.
-* Detectar objetos de interés mediante procesamiento de imágenes.
-* Extraer características del objeto detectado, como posición, área y dimensiones.
-* Estimar la profundidad o distancia del objeto a partir de la información obtenida.
-* Ejecutar el procesamiento dentro de un contenedor Docker.
-* Permitir la calibración de los valores de color utilizados por el sistema.
+<p align="center">
+  <img src="assets/object_detection.gif" alt="Raspberry Pi Camera Object Detection">
+</p>
 
 ---
 
-## Color Calibration
+## Key Features
 
-El proyecto incluye una herramienta independiente para realizar la **calibración de color**.
-
-Esta herramienta permite visualizar la cámara y ajustar los valores utilizados para la detección de color.
-
-### Features
-
-* Ajuste de valores de color.
-* Visualización de la cámara en tiempo real.
-* Pruebas de diferentes valores de segmentación.
-* Obtención de parámetros para utilizar posteriormente en el sistema principal.
-
-La herramienta puede ejecutarse mediante:
-
-```bash
-./runCalibration.sh
-```
+- Real-time camera capture and image processing with OpenCV.
+- Color-based object detection and segmentation.
+- Extraction of object position, area, and dimensions.
+- Distance estimation from detected objects.
+- Interactive color calibration.
+- Containerized compilation and execution with Docker.
 
 ---
 
@@ -68,120 +37,71 @@ La herramienta puede ejecutarse mediante:
 
 ### Hardware
 
-* Raspberry Pi.
-* Cámara.
+- Raspberry Pi.
+- Camera available as a Linux video device.
 
 ### Software
 
-* Raspberry Pi OS.
-* Docker.
-* Git.
+- Raspberry Pi OS.
+- Docker.
+- Git.
 
-El proyecto utiliza Docker para proporcionar las dependencias necesarias para compilar y ejecutar el sistema.
-
----
-
-## Camera Setup
-
-Antes de ejecutar el proyecto, es necesario comprobar que la Raspberry Pi detecta correctamente la cámara.
-
-Ejecutar:
-
-```bash
-ls /dev/video*
-```
-
-La cámara utilizada por el proyecto debe estar disponible como un dispositivo de video, normalmente:
-
-```text
-/dev/video0
-```
+The Docker image includes the dependencies required to build and run the project, including C++17, CMake, and OpenCV.
 
 ---
 
 ## Installation
 
-Clonar el repositorio:
+Clone the repository:
 
 ```bash
 git clone https://github.com/robberto-carlo/vanttec-USV-OpenLab-2026.git
-```
-
-Entrar al directorio del proyecto:
-
-```bash
 cd vanttec-USV-OpenLab-2026
 ```
 
----
+### Camera Setup
 
-## Docker
+Check that the Raspberry Pi recognizes the camera:
 
-El proyecto utiliza Docker para crear el entorno de compilación y ejecución.
+```bash
+ls /dev/video*
+```
 
-### Build
+The supplied run scripts expect the camera at `/dev/video0` and a Wayland graphical session with the socket `/run/user/1000/wayland-0`. Adjust the script for your local device and session if they differ.
 
-Construir la imagen:
+### Docker Build
+
+Build the image from the repository root:
 
 ```bash
 sudo docker build -t vanttec-usv .
 ```
 
-Este comando debe ejecutarse desde la carpeta principal del repositorio.
-
-La imagen contiene las dependencias necesarias para compilar el proyecto, incluyendo:
-
-* C++
-* CMake
-* OpenCV
-
 ---
 
 ## Running the System
 
-Una vez construida la imagen de Docker, el sistema puede ejecutarse mediante el script:
+Launch the main vision application:
 
 ```bash
 ./run.sh
 ```
 
-Este script configura automáticamente:
+The script runs the Docker container with camera access and connects it to the Raspberry Pi's graphical session. The main executable is `build/vanttecUSV`.
 
-* Acceso a la cámara.
-* Comunicación con el entorno gráfico de Raspberry Pi.
-* Ejecución del programa principal.
-
-El ejecutable utilizado es:
-
-```text
-build/vanttecUSV
-```
-
-### Stop
-
-Para detener el programa:
-
-**Presiona `ESC` mientras la ventana de OpenCV está activa.**
+Press `Esc` while the OpenCV window is active to stop the program.
 
 ---
 
-## Running Color Calibration
+## Color Calibration
 
-Para ejecutar el programa de calibración:
+The standalone calibration tool displays the live camera feed and allows color segmentation values to be adjusted interactively. The resulting parameters can be used in the main vision system.
 
 ```bash
 ./runCalibration.sh
 ```
 
-Este script utiliza la misma imagen Docker, pero ejecuta el programa:
-
-```text
-build/calibrarColor
-```
-
-Para detener la calibración:
-
-**Presiona `ESC` mientras la ventana de OpenCV está activa.**
+This uses the same Docker image and runs `build/calibrarColor`. Press `Esc` in the OpenCV window to exit.
 
 ---
 
@@ -189,24 +109,19 @@ Para detener la calibración:
 
 ```text
 vanttec-USV-OpenLab-2026/
-│
 ├── assets/
 │   └── object_detection.gif
 ├── docs/
-│   └── documentation.pdf
-│
+│   └── VantTEC_USV_Documentation.pdf
 ├── src/
 │   ├── main.cpp
 │   ├── Vision.cpp
 │   └── calibrarColor.cpp
-│
 ├── include/
 │   └── Vision.hpp
-│
 ├── CMakeLists.txt
 ├── CMakePresets.json
 ├── Dockerfile
-│
 ├── run.sh
 ├── runCalibration.sh
 └── README.md
@@ -216,19 +131,18 @@ vanttec-USV-OpenLab-2026/
 
 ## Technologies
 
-* **C++**
-* **OpenCV**
-* **CMake**
-* **Docker**
-* **Raspberry Pi OS**
-* **Git / GitHub**
+- **C++17:** main programming language.
+- **OpenCV:** image capture, computer vision and color segmentation.
+- **CMake 3.20+:** build configuration.
+- **Docker:** reproducible development and runtime environment.
+- **Raspberry Pi OS:** target operating system.
+- **Git / GitHub:** version control.
 
 ---
-
 
 ## Developer
 
 <p align="center">
-
-<strong>Roberto Carlo Ponce de León Ruvalcaba</strong><br> <em>Computer Vision & C++ Development</em></p>
-
+  <strong>Roberto Carlo Ponce de León Ruvalcaba</strong><br>
+  <em>Computer Vision & C++ Development</em>
+</p>
